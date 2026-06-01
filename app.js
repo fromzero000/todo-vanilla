@@ -3,6 +3,45 @@ const todoInput = document.getElementById('todo-input');
 const addBtn = document.getElementById('add-btn');
 const todoList = document.getElementById('todo-list');
 const errorMessage = document.getElementById('error-message');
+const filterBtns = document.querySelectorAll('.filter-btn');
+
+let currentFilter = 'all'; // 기본 필터 상태: 전체 ('all', 'active', 'completed')
+
+// 필터 버튼 클릭 이벤트 리스너 추가
+filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        // 모든 탭의 active 클래스 제거
+        filterBtns.forEach(b => b.classList.remove('active'));
+        // 선택된 탭에 active 클래스 추가
+        btn.classList.add('active');
+        
+        // 현재 필터 상태 업데이트 및 목록 필터링 실행
+        currentFilter = btn.dataset.filter;
+        filterTodos();
+    });
+});
+
+// 현재 필터 상태에 따라 Todo 항목들을 보여주거나 숨기는 함수
+function filterTodos() {
+    const items = document.querySelectorAll('.todo-item');
+    items.forEach(item => {
+        const isCompleted = item.classList.contains('completed');
+        
+        switch (currentFilter) {
+            case 'all':
+                item.classList.remove('hidden');
+                break;
+            case 'active':
+                if (isCompleted) item.classList.add('hidden');
+                else item.classList.remove('hidden');
+                break;
+            case 'completed':
+                if (isCompleted) item.classList.remove('hidden');
+                else item.classList.add('hidden');
+                break;
+        }
+    });
+}
 
 // Todo 추가 이벤트 리스너 (버튼 클릭 및 Enter 키 입력)
 addBtn.addEventListener('click', handleAddTodo);
@@ -29,6 +68,9 @@ function handleAddTodo() {
     // 새로운 Todo DOM 요소 생성 및 목록에 추가
     const todoItem = createTodoElement(text);
     todoList.appendChild(todoItem);
+
+    // 새 항목 추가 후 현재 필터 상태 다시 적용
+    filterTodos();
 }
 
 // 에러 메시지를 표시하는 함수
@@ -69,6 +111,8 @@ function createTodoElement(text) {
     completeBtn.addEventListener('click', () => {
         // 완료 상태 토글 (취소선 적용)
         li.classList.toggle('completed');
+        // 완료 상태 변경 시 필터 즉시 재적용
+        filterTodos();
     });
 
     // 2. 수정 버튼

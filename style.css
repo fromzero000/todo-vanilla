@@ -83,6 +83,38 @@ header h1 {
     display: block; /* 에러 발생 시 표시 */
 }
 
+/* 필터 탭 영역 스타일 */
+.filter-section {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 12px;
+}
+
+.filter-btn {
+    background: transparent;
+    border: none;
+    font-size: 14px;
+    font-weight: 500;
+    color: #a0a0a0; /* 연한 색상 (비활성 탭) */
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: 6px;
+    transition: all 0.2s;
+}
+
+.filter-btn:hover {
+    background-color: #f0f0f0;
+}
+
+/* 선택된 필터 탭 (선명하고 돋보이게 적용) */
+.filter-btn.active {
+    color: #fff;
+    background-color: #672be0;
+    box-shadow: 0 4px 8px rgba(103, 43, 224, 0.2);
+}
+
 /* 할 일 목록 스타일 */
 #todo-list {
     list-style: none;
@@ -102,6 +134,11 @@ header h1 {
 
 .todo-item:hover {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+/* 필터링에 의한 숨김 처리 */
+.todo-item.hidden {
+    display: none !important;
 }
 
 .todo-content {
