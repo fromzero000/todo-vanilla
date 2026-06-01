@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minimal Todo</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="todo-container">
+        <header>
+            <h1>My Tasks</h1>
+        </header>
+        
+        <section class="input-section">
+            <input type="text" id="todo-input" placeholder="새로운 할 일을 입력하세요..." />
+            <button id="add-btn">추가</button>
+        </section>
+
+        <!-- 에러 메시지 표시 영역 -->
+        <div id="error-message" class="error-hidden">할 일을 입력해주세요.</div>
+
+        <section class="list-section">
+            <ul id="todo-list">
+                <!-- Todo 항목들이 여기에 동적으로 추가됩니다 -->
+            </ul>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
