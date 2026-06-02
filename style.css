@@ -29,8 +29,31 @@ body {
 header h1 {
     font-size: 24px;
     color: #222;
-    margin-bottom: 24px;
+    margin-bottom: 8px;
     text-align: center;
+}
+
+/* .todo-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    background-color: #fafafa;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    border: 1px solid #eee;
+    transition: all 0.2s;
+} */
+
+.week-range-label {
+    text-align: center;
+    font-size: 21px;
+    color: #3b3386;
+    margin-bottom: 15px;
+    font-weight: 500;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    background-color: #c4bffd;
 }
 
 /* 날짜 네비게이션 스타일 (일간 뷰) */

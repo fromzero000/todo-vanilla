@@ -8,6 +8,7 @@ const filterBtns = document.querySelectorAll('.filter-btn');
 const prevWeekBtn = document.getElementById('prev-week-btn');
 const nextWeekBtn = document.getElementById('next-week-btn');
 const weekDisplay = document.getElementById('week-display');
+const weekRangeLabel = document.getElementById('week-range-label');
 
 let currentFilter = 'all'; // 기본 필터 상태: 전체 ('all', 'active', 'completed')
 let selectedDate = new Date(); // 현재 선택된 날짜
@@ -23,6 +24,14 @@ currentWeekStart.setDate(diffToMonday);
 // 요일 이름 배열
 const dayNames = ['월', '화', '수', '목', '금', '토', '일'];
 
+// 날짜를 YYYY.MM.DD 형식으로 포맷팅하는 함수
+function formatFullDate(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}.${month}.${day}`;
+}
+
 // 주간 네비게이션 렌더링 함수
 function renderWeeklyNavigation() {
     weekDisplay.innerHTML = ''; // 초기화
@@ -31,9 +40,15 @@ function renderWeeklyNavigation() {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
+    let startOfWeekStr = '';
+    let endOfWeekStr = '';
+
     for (let i = 0; i < 7; i++) {
         const iterDate = new Date(currentWeekStart);
         iterDate.setDate(currentWeekStart.getDate() + i);
+        
+        if (i === 0) startOfWeekStr = formatFullDate(iterDate);
+        if (i === 6) endOfWeekStr = formatFullDate(iterDate);
         
         const dateItem = document.createElement('div');
         dateItem.className = 'date-item';
@@ -77,6 +92,11 @@ function renderWeeklyNavigation() {
         });
         
         weekDisplay.appendChild(dateItem);
+    }
+    
+    // 기간 라벨 업데이트
+    if (weekRangeLabel) {
+        weekRangeLabel.textContent = `${startOfWeekStr} ~ ${endOfWeekStr}`;
     }
 }
 
