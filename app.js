@@ -4,7 +4,53 @@ const addBtn = document.getElementById('add-btn');
 const todoList = document.getElementById('todo-list');
 const filterBtns = document.querySelectorAll('.filter-btn');
 
+// 날짜 네비게이션 관련 DOM 요소 선택
+const prevDateBtn = document.getElementById('prev-date-btn');
+const nextDateBtn = document.getElementById('next-date-btn');
+const prevDateLabel = document.getElementById('prev-date-label');
+const currentDateLabel = document.getElementById('current-date-label');
+const nextDateLabel = document.getElementById('next-date-label');
+
 let currentFilter = 'all'; // 기본 필터 상태: 전체 ('all', 'active', 'completed')
+let selectedDate = new Date(); // 현재 선택된 날짜
+selectedDate.setHours(0, 0, 0, 0); // 날짜 비교를 위해 시간 부분은 자정으로 초기화
+
+// 날짜 포맷팅 함수
+function formatDate(date) {
+    const month = date.getMonth() + 1;
+    const day = date.getDate();
+    return `${month}월 ${day}일`;
+}
+
+// 상단 날짜 네비게이션 렌더링 함수
+function renderDateNavigation() {
+    const prevDate = new Date(selectedDate);
+    prevDate.setDate(selectedDate.getDate() - 1);
+
+    const nextDate = new Date(selectedDate);
+    nextDate.setDate(selectedDate.getDate() + 1);
+
+    // 날짜 라벨 텍스트 업데이트
+    prevDateLabel.textContent = formatDate(prevDate);
+    currentDateLabel.textContent = formatDate(selectedDate);
+    nextDateLabel.textContent = formatDate(nextDate);
+}
+
+// 날짜 이동 이벤트 설정
+prevDateBtn.addEventListener('click', () => {
+    selectedDate.setDate(selectedDate.getDate() - 1);
+    renderDateNavigation();
+    filterTodos(); // 날짜가 바뀌면 해당하는 날짜의 Todo만 보이도록 필터링
+});
+
+nextDateBtn.addEventListener('click', () => {
+    selectedDate.setDate(selectedDate.getDate() + 1);
+    renderDateNavigation();
+    filterTodos(); // 날짜가 바뀌면 해당하는 날짜의 Todo만 보이도록 필터링
+});
+
+// 초기 날짜 렌더링 호출
+renderDateNavigation();
 
 // 필터 버튼 클릭 이벤트 리스너 추가
 filterBtns.forEach(btn => {
@@ -23,7 +69,15 @@ filterBtns.forEach(btn => {
 // 현재 필터 상태에 따라 Todo 항목들을 보여주거나 숨기는 함수
 function filterTodos() {
     const items = document.querySelectorAll('.todo-item');
+    const selectedDateString = selectedDate.toDateString(); // 비교를 위한 문자열 생성
+
     items.forEach(item => {
+        // 1. 날짜 필터링: 항목의 데이터와 현재 선택된 날짜가 일치하지 않으면 숨김 처리
+        if (item.dataset.date !== selectedDateString) {
+            item.classList.add('hidden');
+            return; 
+        }
+
         const isCompleted = item.classList.contains('completed');
         
         switch (currentFilter) {
@@ -100,6 +154,9 @@ function hideError(referenceElement) {
 function createTodoElement(text) {
     const li = document.createElement('li');
     li.className = 'todo-item';
+    
+    // 생성 시 현재 선택된 날짜를 데이터 속성에 저장
+    li.dataset.date = selectedDate.toDateString(); 
 
     // 내용 영역 생성 (텍스트)
     const contentDiv = document.createElement('div');

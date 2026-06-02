@@ -33,6 +33,56 @@ header h1 {
     text-align: center;
 }
 
+/* 날짜 네비게이션 스타일 (일간 뷰) */
+.date-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.nav-btn {
+    background: transparent;
+    border: none;
+    font-size: 18px;
+    font-weight: bold;
+    color: #672be0;
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: 8px;
+    transition: background-color 0.2s;
+}
+
+.nav-btn:hover {
+    background-color: rgba(103, 43, 224, 0.1);
+}
+
+.date-display {
+    display: flex;
+    gap: 20px;
+    align-items: baseline;
+}
+
+.date-item {
+    font-size: 14px;
+    transition: all 0.2s;
+}
+
+/* 선택되지 않은 이전/다음 날짜 (흐리게 처리) */
+.date-item.faded {
+    color: #a0a0a0;
+    font-size: 14px;
+}
+
+/* 현재 선택된 날짜 (선명하고 크게 처리) */
+.date-item.active {
+    color: #672be0;
+    font-weight: 700;
+    font-size: 18px;
+}
+
 /* 입력 영역 스타일 */
 .input-section {
     display: flex;
