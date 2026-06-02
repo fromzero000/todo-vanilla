@@ -69,17 +69,17 @@ header h1 {
 #add-btn:hover {
     background-color: #5522b8; /* 호버 시 약간 더 어두운 색상 */
 }
-
+/* 내가 수정한 부분 4: error-message id => class */
 /* 에러 메시지 스타일 */
-#error-message {
+.error-message {
     color: #e74c3c;
     font-size: 13px;
-    margin-bottom: 20px;
+    margin-bottom: 5px;
     padding-left: 5px;
     display: none; /* 기본적으로는 화면에 보이지 않음 */
 }
 
-#error-message.show {
+.error-message.show {
     display: block; /* 에러 발생 시 표시 */
 }
 
@@ -188,7 +188,13 @@ header h1 {
     transition: background-color 0.2s, opacity 0.2s;
     background-color: transparent;
 }
-
+ /*내가 수정한 부분 3: 수정할 때 disable된 버튼 시각화  */
+.action-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    /* hover기능 없앰 */
+    background-color: transparent !important; 
+}
 /* 각 버튼의 개별 스타일 */
 .complete-btn {
     color: #27ae60;

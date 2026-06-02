@@ -2,7 +2,6 @@
 const todoInput = document.getElementById('todo-input');
 const addBtn = document.getElementById('add-btn');
 const todoList = document.getElementById('todo-list');
-const errorMessage = document.getElementById('error-message');
 const filterBtns = document.querySelectorAll('.filter-btn');
 
 let currentFilter = 'all'; // 기본 필터 상태: 전체 ('all', 'active', 'completed')
@@ -56,13 +55,12 @@ function handleAddTodo() {
     const text = todoInput.value.trim();
 
     // 입력값이 비어있는 경우 검증 및 안내 메시지 표시
+    const inputSection = document.querySelector('.input-section');
     if (text === '') {
-        showError('할 일을 입력해주세요.');
+        showError(inputSection, '할 일을 입력해주세요.', todoInput);
         return;
     }
-
-    // 에러 메시지 숨기기 및 입력창 초기화
-    hideError();
+    hideError(inputSection); // 성공 시 삭제
     todoInput.value = '';
 
     // 새로운 Todo DOM 요소 생성 및 목록에 추가
@@ -73,16 +71,29 @@ function handleAddTodo() {
     filterTodos();
 }
 
-// 에러 메시지를 표시하는 함수
-function showError(msg) {
-    errorMessage.textContent = msg;
-    errorMessage.classList.add('show');
-    todoInput.focus();
+//내가 수정한 부분 5: 에러 메시지 기능 일관되게 변경
+// 동적 에러 표시 함수
+function showError(referenceElement, msg, inputElement) {
+    hideError(referenceElement); // 기존에 떠있는 에러가 있으면 먼저 지움
+    const errorMsg = document.createElement('div');
+    errorMsg.className = 'error-message show';
+    errorMsg.textContent = msg;
+
+    //AI 도움
+    // referenceElement 바로 다음(afterend)에 에러 메시지를 찰칵 끼워 넣음!
+    referenceElement.insertAdjacentElement('afterend', errorMsg);
+    
+    if (inputElement) inputElement.focus();
 }
 
-// 에러 메시지를 숨기는 함수
-function hideError() {
-    errorMessage.classList.remove('show');
+//AI 도움
+// 동적 에러 삭제 함수
+function hideError(referenceElement) {
+    // referenceElement 바로 다음 형제 요소가 에러 메시지라면 삭제!
+    const nextEl = referenceElement.nextElementSibling;
+    if (nextEl && nextEl.classList.contains('error-message')) {
+        nextEl.remove();
+    }
 }
 
 // 개별 Todo 요소(li)를 생성하는 함수
@@ -151,15 +162,25 @@ function enableEditMode(li, textSpan, contentDiv, buttonGroup, editBtn) {
     
     li.classList.add('editing');
 
+
     // 기존 텍스트를 숨기고 입력창을 생성하여 표시
     const currentText = textSpan.textContent;
+
+    // AI 도움: error-message 출력 과정에서 동적으로 message element를 생성하고 flex를 세로로 바꾸기 위해서
+    // 기존의 input element 대신 input + error-message를 합친 container element 생성
+    const inputContainer = document.createElement('div');
+    inputContainer.style.display = 'flex';
+    inputContainer.style.flexDirection = 'column';
+    inputContainer.style.flex = '1';
+
     const editInput = document.createElement('input');
     editInput.type = 'text';
     editInput.className = 'edit-input';
     editInput.value = currentText;
 
-    // span 태그를 input 태그로 교체
-    contentDiv.replaceChild(editInput, textSpan);
+    inputContainer.appendChild(editInput);
+    contentDiv.replaceChild(inputContainer, textSpan);
+
     editInput.focus();
 
     // 기존 수정 버튼을 '저장' 역할을 하는 버튼으로 교체
@@ -168,24 +189,36 @@ function enableEditMode(li, textSpan, contentDiv, buttonGroup, editBtn) {
     saveBtn.className = 'action-btn save-btn';
     buttonGroup.replaceChild(saveBtn, editBtn);
 
+    //내가 수정한 부분 1: 다른 버튼 비활성화
+    Array.from(buttonGroup.children).forEach(btn => {
+        if(btn != saveBtn){
+            btn.disabled = true;
+        }
+    })
     // 수정 내용 저장 로직
     const saveHandler = () => {
         const newText = editInput.value.trim();
         
-        // 입력값이 비어있으면 경고창 표시 후 중단
+        // 입력값이 비어있으면 에러 메시지 표시 후 중단
         if (newText === '') {
-            alert('수정할 내용을 입력해주세요.');
-            editInput.focus();
+            showError(editInput, '수정할 내용을 입력해주세요.', editInput);
             return;
         }
 
+        hideError(editInput); // 에러가 표시되어 있었다면 숨김 처리
+
         // 텍스트 업데이트 및 입력창을 다시 span 태그로 복구
         textSpan.textContent = newText;
-        contentDiv.replaceChild(textSpan, editInput);
+        contentDiv.replaceChild(textSpan, inputContainer);
         
         // 버튼을 다시 '수정' 버튼으로 복구
         buttonGroup.replaceChild(editBtn, saveBtn);
         li.classList.remove('editing');
+
+        //내가 수정한 부분 2: 버튼들 다시 활성화
+        Array.from(buttonGroup.children).forEach(btn => {
+            btn.disabled = false;
+        })
     };
 
     // 저장 버튼 클릭 시 저장 이벤트 발생
