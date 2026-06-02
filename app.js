@@ -52,6 +52,9 @@ nextDateBtn.addEventListener('click', () => {
 // 초기 날짜 렌더링 호출
 renderDateNavigation();
 
+// 로컬 스토리지 데이터 불러오기
+loadTodos();
+
 // 필터 버튼 클릭 이벤트 리스너 추가
 filterBtns.forEach(btn => {
     btn.addEventListener('click', () => {
@@ -123,6 +126,7 @@ function handleAddTodo() {
 
     // 새 항목 추가 후 현재 필터 상태 다시 적용
     filterTodos();
+    saveTodos(); // 추가 후 스토리지 저장
 }
 
 //내가 수정한 부분 5: 에러 메시지 기능 일관되게 변경
@@ -151,12 +155,13 @@ function hideError(referenceElement) {
 }
 
 // 개별 Todo 요소(li)를 생성하는 함수
-function createTodoElement(text) {
+function createTodoElement(text, savedDate = selectedDate.toDateString(), isCompleted = false) {
     const li = document.createElement('li');
     li.className = 'todo-item';
+    if (isCompleted) li.classList.add('completed');
     
-    // 생성 시 현재 선택된 날짜를 데이터 속성에 저장
-    li.dataset.date = selectedDate.toDateString(); 
+    // 생성 시 인자로 받은 날짜를 데이터 속성에 저장
+    li.dataset.date = savedDate; 
 
     // 내용 영역 생성 (텍스트)
     const contentDiv = document.createElement('div');
@@ -181,6 +186,7 @@ function createTodoElement(text) {
         li.classList.toggle('completed');
         // 완료 상태 변경 시 필터 즉시 재적용
         filterTodos();
+        saveTodos(); // 완료 상태 변경 후 스토리지 저장
     });
 
     // 2. 수정 버튼
@@ -198,6 +204,7 @@ function createTodoElement(text) {
     deleteBtn.addEventListener('click', () => {
         // 해당 Todo 항목 삭제
         li.remove();
+        saveTodos(); // 삭제 후 스토리지 저장
     });
 
     // 버튼들을 그룹에 추가
@@ -276,6 +283,8 @@ function enableEditMode(li, textSpan, contentDiv, buttonGroup, editBtn) {
         Array.from(buttonGroup.children).forEach(btn => {
             btn.disabled = false;
         })
+
+        saveTodos(); // 수정 내용 적용 후 스토리지 저장
     };
 
     // 저장 버튼 클릭 시 저장 이벤트 발생
@@ -287,4 +296,32 @@ function enableEditMode(li, textSpan, contentDiv, buttonGroup, editBtn) {
             saveHandler();
         }
     });
+}
+
+// 로컬 스토리지에 현재 상태 저장
+function saveTodos() {
+    const items = document.querySelectorAll('.todo-item');
+    const todos = [];
+    
+    items.forEach(item => {
+        todos.push({
+            text: item.querySelector('.todo-text').textContent,
+            date: item.dataset.date,
+            completed: item.classList.contains('completed')
+        });
+    });
+    
+    localStorage.setItem('todos', JSON.stringify(todos));
+}
+
+// 로컬 스토리지에서 데이터 불러오기
+function loadTodos() {
+    const savedTodos = localStorage.getItem('todos');
+    if (savedTodos) {
+        const todos = JSON.parse(savedTodos);
+        todos.forEach(todo => {
+            const todoItem = createTodoElement(todo.text, todo.date, todo.completed);
+            todoList.appendChild(todoItem);
+        });
+    }
 }
