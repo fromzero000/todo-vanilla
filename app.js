@@ -4,53 +4,97 @@ const addBtn = document.getElementById('add-btn');
 const todoList = document.getElementById('todo-list');
 const filterBtns = document.querySelectorAll('.filter-btn');
 
-// 날짜 네비게이션 관련 DOM 요소 선택
-const prevDateBtn = document.getElementById('prev-date-btn');
-const nextDateBtn = document.getElementById('next-date-btn');
-const prevDateLabel = document.getElementById('prev-date-label');
-const currentDateLabel = document.getElementById('current-date-label');
-const nextDateLabel = document.getElementById('next-date-label');
+// 주간 네비게이션 관련 DOM 요소 선택
+const prevWeekBtn = document.getElementById('prev-week-btn');
+const nextWeekBtn = document.getElementById('next-week-btn');
+const weekDisplay = document.getElementById('week-display');
 
 let currentFilter = 'all'; // 기본 필터 상태: 전체 ('all', 'active', 'completed')
 let selectedDate = new Date(); // 현재 선택된 날짜
 selectedDate.setHours(0, 0, 0, 0); // 날짜 비교를 위해 시간 부분은 자정으로 초기화
 
-// 날짜 포맷팅 함수
-function formatDate(date) {
-    const month = date.getMonth() + 1;
-    const day = date.getDate();
-    return `${month}월 ${day}일`;
+// 주간 뷰: 현재 보고 있는 주의 월요일을 추적
+let currentWeekStart = new Date(selectedDate);
+const dayOfWeek = currentWeekStart.getDay(); // 0(일) ~ 6(토)
+// 자바스크립트는 일요일이 0이므로 월요일을 한 주의 시작으로 계산
+const diffToMonday = currentWeekStart.getDate() - dayOfWeek + (dayOfWeek === 0 ? -6 : 1);
+currentWeekStart.setDate(diffToMonday);
+
+// 요일 이름 배열
+const dayNames = ['월', '화', '수', '목', '금', '토', '일'];
+
+// 주간 네비게이션 렌더링 함수
+function renderWeeklyNavigation() {
+    weekDisplay.innerHTML = ''; // 초기화
+    
+    // 실제 오늘 날짜 (시간 자정 초기화)
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    for (let i = 0; i < 7; i++) {
+        const iterDate = new Date(currentWeekStart);
+        iterDate.setDate(currentWeekStart.getDate() + i);
+        
+        const dateItem = document.createElement('div');
+        dateItem.className = 'date-item';
+        
+        // 현재 선택된 날짜인지 확인
+        if (iterDate.getTime() === selectedDate.getTime()) {
+            dateItem.classList.add('active');
+        }
+        
+        // 실제 오늘 날짜인지 확인
+        if (iterDate.getTime() === today.getTime()) {
+            dateItem.classList.add('today');
+        }
+        
+        // 요일 텍스트
+        const daySpan = document.createElement('span');
+        daySpan.className = 'day-name';
+        daySpan.textContent = dayNames[i];
+        
+        // 날짜 숫자
+        const dateNumSpan = document.createElement('span');
+        dateNumSpan.className = 'date-number';
+        dateNumSpan.textContent = iterDate.getDate();
+        
+        // 개수 배지 (초기값 0)
+        const countSpan = document.createElement('span');
+        countSpan.className = 'todo-count';
+        countSpan.dataset.dateString = iterDate.toDateString(); // 나중에 개수 갱신을 위해 날짜 저장
+        countSpan.textContent = '0';
+        
+        dateItem.appendChild(daySpan);
+        dateItem.appendChild(dateNumSpan);
+        dateItem.appendChild(countSpan);
+        
+        // 날짜 클릭 이벤트
+        dateItem.addEventListener('click', () => {
+            selectedDate = new Date(iterDate);
+            renderWeeklyNavigation(); // active 클래스 갱신을 위해 다시 렌더링
+            filterTodos();
+            updateTodoCounts(); // 클릭 후 개수도 다시 렌더링되므로 업데이트 필요
+        });
+        
+        weekDisplay.appendChild(dateItem);
+    }
 }
 
-// 상단 날짜 네비게이션 렌더링 함수
-function renderDateNavigation() {
-    const prevDate = new Date(selectedDate);
-    prevDate.setDate(selectedDate.getDate() - 1);
-
-    const nextDate = new Date(selectedDate);
-    nextDate.setDate(selectedDate.getDate() + 1);
-
-    // 날짜 라벨 텍스트 업데이트
-    prevDateLabel.textContent = formatDate(prevDate);
-    currentDateLabel.textContent = formatDate(selectedDate);
-    nextDateLabel.textContent = formatDate(nextDate);
-}
-
-// 날짜 이동 이벤트 설정
-prevDateBtn.addEventListener('click', () => {
-    selectedDate.setDate(selectedDate.getDate() - 1);
-    renderDateNavigation();
-    filterTodos(); // 날짜가 바뀌면 해당하는 날짜의 Todo만 보이도록 필터링
+// 주 단위 이동 이벤트 설정
+prevWeekBtn.addEventListener('click', () => {
+    currentWeekStart.setDate(currentWeekStart.getDate() - 7);
+    renderWeeklyNavigation();
+    updateTodoCounts();
 });
 
-nextDateBtn.addEventListener('click', () => {
-    selectedDate.setDate(selectedDate.getDate() + 1);
-    renderDateNavigation();
-    filterTodos(); // 날짜가 바뀌면 해당하는 날짜의 Todo만 보이도록 필터링
+nextWeekBtn.addEventListener('click', () => {
+    currentWeekStart.setDate(currentWeekStart.getDate() + 7);
+    renderWeeklyNavigation();
+    updateTodoCounts();
 });
 
 // 초기 날짜 렌더링 호출
-renderDateNavigation();
+renderWeeklyNavigation();
 
 // 로컬 스토리지 데이터 불러오기
 loadTodos();
@@ -127,6 +171,7 @@ function handleAddTodo() {
     // 새 항목 추가 후 현재 필터 상태 다시 적용
     filterTodos();
     saveTodos(); // 추가 후 스토리지 저장
+    updateTodoCounts(); // 개수 갱신
 }
 
 //내가 수정한 부분 5: 에러 메시지 기능 일관되게 변경
@@ -205,6 +250,7 @@ function createTodoElement(text, savedDate = selectedDate.toDateString(), isComp
         // 해당 Todo 항목 삭제
         li.remove();
         saveTodos(); // 삭제 후 스토리지 저장
+        updateTodoCounts(); // 개수 갱신
     });
 
     // 버튼들을 그룹에 추가
@@ -324,4 +370,25 @@ function loadTodos() {
             todoList.appendChild(todoItem);
         });
     }
+    updateTodoCounts(); // 불러오기 완료 후 개수 갱신
+}
+
+// 날짜별 Todo 개수 갱신 함수
+function updateTodoCounts() {
+    // 모든 todo-item을 조회 (hidden 상태 포함)
+    const items = document.querySelectorAll('.todo-item');
+    const counts = {};
+    
+    // 각 날짜별로 개수 집계
+    items.forEach(item => {
+        const dateStr = item.dataset.date;
+        counts[dateStr] = (counts[dateStr] || 0) + 1;
+    });
+    
+    // 화면에 렌더링된 배지들에 집계된 숫자 반영
+    const badges = document.querySelectorAll('.todo-count');
+    badges.forEach(badge => {
+        const dateStr = badge.dataset.dateString;
+        badge.textContent = counts[dateStr] || 0;
+    });
 }

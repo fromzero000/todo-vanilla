@@ -59,28 +59,72 @@ header h1 {
     background-color: rgba(103, 43, 224, 0.1);
 }
 
-.date-display {
+.week-display {
     display: flex;
-    gap: 20px;
-    align-items: baseline;
+    justify-content: space-between;
+    flex: 1;
+    padding: 0 10px;
 }
 
 .date-item {
-    font-size: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 8px;
     transition: all 0.2s;
+    min-width: 45px;
 }
 
-/* 선택되지 않은 이전/다음 날짜 (흐리게 처리) */
-.date-item.faded {
+.date-item:hover {
+    background-color: rgba(103, 43, 224, 0.05);
+}
+
+.day-name {
+    font-size: 12px;
     color: #a0a0a0;
-    font-size: 14px;
+    margin-bottom: 4px;
 }
 
-/* 현재 선택된 날짜 (선명하고 크게 처리) */
-.date-item.active {
+.date-number {
+    font-size: 16px;
+    font-weight: 500;
+    color: #555;
+    margin-bottom: 4px;
+}
+
+/* 선택된 날짜 */
+.date-item.active .day-name,
+.date-item.active .date-number {
     color: #672be0;
     font-weight: 700;
-    font-size: 18px;
+}
+.date-item.active {
+    background-color: rgba(103, 43, 224, 0.1);
+}
+
+/* 실제 오늘 날짜 */
+.date-item.today .date-number {
+    text-decoration: underline;
+    text-decoration-color: #672be0;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+}
+
+/* 각 날짜별 Todo 개수 배지 */
+.todo-count {
+    font-size: 11px;
+    background-color: #eee;
+    color: #666;
+    padding: 2px 6px;
+    border-radius: 10px;
+    min-width: 20px;
+    text-align: center;
+}
+.date-item.active .todo-count {
+    background-color: #672be0;
+    color: #fff;
 }
 
 /* 입력 영역 스타일 */
